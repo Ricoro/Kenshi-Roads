@@ -54,4 +54,21 @@ public static class RoadShape
         float share = length > 0 ? Math.Clamp(Vector2.Dot(point, along) / length, 0, 1) : 0;
         return Vector2.Distance(point, along * share);
     }
+
+    /// <summary>The point of the line nearest (X/Z) to another, and which way the line runs there.</summary>
+    public static (Vector3 Middle, Vector2 Along) Nearest(IReadOnlyList<Vector3> line, float x, float z)
+    {
+        var (best, middle, way) = (float.MaxValue, line[0], Vector2.Zero);
+        for (int i = 0; i + 1 < line.Count; i++)
+        {
+            var along = new Vector2(line[i + 1].X - line[i].X, line[i + 1].Z - line[i].Z);
+            float distance = Distance(line[i], line[i + 1], x, z), length = along.Length();
+            if (distance >= best || length < 0.01f) continue;
+
+            float share = Math.Clamp(Vector2.Dot(new Vector2(x - line[i].X, z - line[i].Z), along) / (length * length), 0, 1);
+            (best, middle, way) = (distance, Vector3.Lerp(line[i], line[i + 1], share), along / length);
+        }
+
+        return (middle, way);
+    }
 }

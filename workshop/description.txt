@@ -4,7 +4,7 @@ Build your own dirt roads, like the ones between the towns, and divide your outp
 [h1]How it works[/h1]
 [olist]
 [*]Press N in or near your outpost to open the Roads panel.
-[*]Pick a width, and Straight or Curved.
+[*]Pick a width, and Straight, Curved or Locked.
 [*]Right-click the ground to place points. A dotted outline shows the road. It turns red where you cannot build.
 [*]Press Build. The road is free and appears at once, also while the game is paused.
 [/olist]
@@ -15,7 +15,9 @@ To take a road away, press Remove and right-click the road. The plants that grew
 [h1]What is in this mod[/h1]
 [list]
 [*]Three widths: Path (5 m), Street (7 m) and Main (10 m).
-[*]Straight and curved roads. A curve needs at least three points.
+[*]Straight: goes directly from point to point.
+[*]Curved: rounds the corners. Needs at least three points.
+[*]Locked: goes dead straight on or turns exactly 90 degrees, however rough your clicks are. If it starts on another road, it lines up with that road.
 [*]Roads follow the ground and join where they cross.
 [*]Plants and stones are cleared off the road and a strip of about 4 m beside it.
 [*]Ore rocks stay, with a small gap in the road around them, so you can still mine them.

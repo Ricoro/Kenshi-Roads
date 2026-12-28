@@ -1,7 +1,7 @@
 {
   "id": "buildable-roads",
   "apiVersion": 11,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "gameVersion": ">=0.53.0",
   "assemblies": ["BuildableRoads.dll"],
   "entry": "BuildableRoads.BuildableRoadsMod"

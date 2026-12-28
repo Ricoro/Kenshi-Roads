@@ -1,2 +1,2 @@
-Version 0.1.0
-- First version: build paths, streets and main roads in and around your outposts.
+Version 0.2.0
+- New shape "Locked": the road goes dead straight on or turns exactly 90 degrees, however rough your clicks are. If it starts on another road, it lines up with that road.

@@ -8,9 +8,12 @@ It needs MeitouClient 0.53 or newer (tested up to 0.56.0). It is not an RE_Kensh
 ## Use
 
 1. Press **N** in or near your outpost. The key can be changed under Controls.
-2. Pick **Path** (5 m), **Street** (7 m) or **Main** (10 m), and **Straight** or **Curved**.
+2. Pick **Path** (5 m), **Street** (7 m) or **Main** (10 m), and **Straight**, **Curved** or **Locked**.
 3. Right-click the ground to place points. A dotted outline shows the road; it is red where you cannot build.
 4. Press **Build**. **Undo point** takes back the last point. Esc drops all points, and closes the panel when there are none.
+
+**Locked** keeps a road dead straight: each piece goes straight on or turns exactly 90 degrees, however rough the clicks are. The first piece
+may go any way, unless the road starts on another one: then it begins on that road's middle and runs along or square to it.
 
 To take a road away, press **Remove** and right-click it. The road a click removes is outlined in red.
 
@@ -21,7 +24,7 @@ To take a road away, press **Remove** and right-click it. The road a click remov
 - Roads are for looks: nobody walks faster on them.
 
 The panel belongs to the Meitou interface style. In the Faithful style use the developer console: `road on`, right-click the ground, `road build`.
-`road` alone shows what is chosen; `path`, `street`, `main`, `straight`, `curved`, `undo`, `draw`, `remove` and `off` do what the buttons do.
+`road` alone shows what is chosen; `path`, `street`, `main`, `straight`, `curved`, `locked`, `undo`, `draw`, `remove` and `off` do what the buttons do.
 
 ## Install
 
@@ -43,6 +46,7 @@ The rules are tested against MeitouClient's own simulation and foliage, without 
 1. Press N: the panel opens. Right-click two points in your outpost: the outline follows the pointer. Press Build: the road appears.
 2. Build one across grass and bushes: nothing sticks through it.
 3. Build each width, one curved road with four points, and two roads that cross.
+   With **Locked**, click roughly: the outline stays straight or square, also on a slope, and the road comes out as outlined.
 4. Build while the game is paused.
 5. Build a road past an ore rock: the rock is still there and can be mined.
 6. With people selected, right-click while the panel is open: they do not walk. Close the panel: they do again.

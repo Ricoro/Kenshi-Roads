@@ -11,7 +11,7 @@ public class RoadToolTests
     public void Clicks_place_points_and_build_gives_the_order()
     {
         using var w = new RoadWorld();
-        var tool = new RoadTool { Kind = RoadKind.Main, Curved = true };
+        var tool = new RoadTool { Kind = RoadKind.Main, Form = RoadForm.Curved };
         tool.Open();
         Assert.Null(tool.Build(0));
 
@@ -71,6 +71,78 @@ public class RoadToolTests
         Assert.True(tool.On);
         tool.Cancel();
         Assert.False(tool.On);
+    }
+
+    [Fact]
+    public void A_locked_road_runs_dead_straight_or_turns_a_right_angle()
+    {
+        using var w = new RoadWorld();
+        var tool = new RoadTool { Form = RoadForm.Locked };
+        // A slanting first piece, then crooked clicks: roughly ahead, roughly left, roughly right.
+        foreach (var at in (Vector3[])[A, new(300, 300, 400), new(640, 300, 760), new(200, 300, 1100), new(450, 300, 1500)])
+            Assert.Null(tool.Click(at, w.Shown).Problem);
+
+        var pieces = tool.Points.Zip(tool.Points.Skip(1), (a, b) => Vector3.Normalize(b - a)).ToList();
+        Assert.Equal(4, pieces.Count);
+        Assert.Equal(new(300, 300, 400), tool.Points[1]);   // the first piece may go anywhere
+        Assert.Equal(1, Vector3.Dot(pieces[0], pieces[1]), 4);
+        Assert.Equal(0, Vector3.Dot(pieces[1], pieces[2]), 4);
+        Assert.Equal(0, Vector3.Dot(pieces[2], pieces[3]), 4);
+
+        var order = Assert.IsType<BuildRoad>(tool.Build(0));
+        Assert.False(order.Curved);
+    }
+
+    [Fact]
+    public void A_locked_road_never_turns_back_over_itself()
+    {
+        using var w = new RoadWorld();
+        var tool = new RoadTool { Form = RoadForm.Locked };
+        foreach (var at in (Vector3[])[A, B, new(400, 300, 3)]) tool.Click(at, w.Shown);
+
+        Assert.Equal([A, B], tool.Points);
+    }
+
+    [Theory]
+    [InlineData(700, 60, 1, 0)]     // roughly along the road
+    [InlineData(-400, -60, 1, 0)]   // roughly along it, the other way
+    [InlineData(540, 900, 0, 1)]    // roughly across it
+    public void A_locked_road_lines_up_with_the_road_it_starts_on(float x, float z, float alongX, float alongZ)
+    {
+        using var w = new RoadWorld();
+        w.Build(RoadKind.Street, false, A, B);
+        var tool = new RoadTool { Form = RoadForm.Locked };
+        tool.Click(new(500, 300, 25), w.Shown);
+        tool.Click(new(x, 300, z), w.Shown);
+
+        Assert.Equal(new(500, 300, 0), tool.Points[0]);   // its middle, not where the click was
+        var piece = Vector3.Normalize(tool.Points[1] - tool.Points[0]);
+        Assert.Equal(1, MathF.Abs(piece.X * alongX + piece.Z * alongZ), 4);
+    }
+
+    [Fact]
+    public void Without_the_lock_a_point_goes_where_the_click_is()
+    {
+        using var w = new RoadWorld();
+        w.Build(RoadKind.Street, false, A, B);
+        var tool = new RoadTool();
+        Vector3[] clicks = [new(500, 300, 25), new(540, 300, 900), new(900, 300, 950)];
+        foreach (var at in clicks) tool.Click(at, w.Shown);
+
+        Assert.Equal(clicks, tool.Points);
+    }
+
+    [Fact]
+    public void A_locked_point_must_be_near_the_outpost_too()
+    {
+        using var w = new RoadWorld();
+        var tool = new RoadTool { Form = RoadForm.Locked };
+        foreach (var at in (Vector3[])[A, new(2000, 300, 2000)]) tool.Click(at, w.Shown);
+
+        // The click itself is near enough, but where the lock puts the point is not.
+        Assert.True(RoadTool.Allowed(new(2900, 300, 0), w.Shown));
+        Assert.NotNull(tool.Click(new(2900, 300, 0), w.Shown).Problem);
+        Assert.Equal(2, tool.Points.Count);
     }
 
     [Fact]

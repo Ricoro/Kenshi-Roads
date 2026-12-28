@@ -3,6 +3,9 @@ using Meitou.Simulation;
 
 namespace BuildableRoads;
 
+/// <summary>How a road runs from point to point. Locked goes dead straight on or turns a right angle, however rough the clicks are.</summary>
+public enum RoadForm { Straight, Curved, Locked }
+
 /// <summary>What the player is doing with roads right now: the choices of the panel and the points placed so far. Knows nothing of the screen.</summary>
 public sealed class RoadTool
 {
@@ -14,7 +17,8 @@ public sealed class RoadTool
     public bool On { get; private set; }
     public bool Removing { get; private set; }
     public RoadKind Kind { get; set; } = RoadKind.Street;
-    public bool Curved { get; set; }
+    public RoadForm Form { get; set; }
+    public bool Curved => Form == RoadForm.Curved;
     public IReadOnlyList<Vector3> Points => _points;
     public bool CanBuild => _points.Count >= 2;
 
@@ -61,11 +65,36 @@ public sealed class RoadTool
         if (Removing)
             return RoadAt(at, view, snapshot.Viewer.FactionId) is { } road ? (null, new RemoveRoad(road.Id) { Tick = snapshot.Tick }) : ("There is no road of yours here", null);
 
+        at = Lock(at, view, snapshot.Viewer.FactionId);
         if (!Allowed(at, snapshot)) return ("Roads can only be built in and around your own outposts", null);
         if (_points.Count >= RoadRules.MostPoints) return ("This road has enough points: build it and start another from its end", null);
 
         if (_points.Count == 0 || Vector3.Distance(_points[^1], at) >= RoadRules.NearestPoints) _points.Add(at);
         return (null, null);
+    }
+
+    /// <summary>
+    /// Where a click at a point places the next one. With <see cref="RoadForm.Locked"/> a road that starts on another begins on its middle line and
+    /// runs along or square to it; from the second piece on it goes straight ahead or square to the last piece. Else the point itself.
+    /// </summary>
+    public Vector3 Lock(Vector3 at, RoadsView? view, string owner)
+    {
+        if (Form != RoadForm.Locked) return at;
+
+        var from = _points.Count > 0 ? _points[^1] : at;
+        bool first = _points.Count < 2;
+        (Vector3 Middle, Vector2 Along)? road = first && view is not null && RoadAt(from, view, owner) is { } on ? RoadShape.Nearest(on.Line, from.X, from.Z) : null;
+        if (_points.Count == 0) return road is { } start ? start.Middle with { Y = at.Y } : at;
+
+        var along = first ? road?.Along ?? Vector2.Zero : Vector2.Normalize(new Vector2(from.X - _points[^2].X, from.Z - _points[^2].Z));
+        if (along == Vector2.Zero) return at;   // nothing to line up with: the first piece sets the direction
+
+        var way = new Vector2(at.X - from.X, at.Z - from.Z);
+        var side = new Vector2(-along.Y, along.X);
+        float ahead = Vector2.Dot(way, along), across = Vector2.Dot(way, side);
+        // Back is only a way to go for the first piece: a later one would run over the road itself.
+        var move = (first ? MathF.Abs(ahead) : ahead) >= MathF.Abs(across) ? along * ahead : side * across;
+        return new Vector3(from.X + move.X, at.Y, from.Z + move.Y);
     }
 
     public const string NotHere = "Roads can only be built by the host of the game";

@@ -15,7 +15,7 @@ namespace BuildableRoads;
 public sealed class RoadUi : IUiExtension
 {
     const string Panel = "roads", Outline = "road-outline", Command = "road";
-    const string Usage = "[on|off|path|street|main|straight|curved|build|undo|draw|remove]";
+    const string Usage = "[on|off|path|street|main|straight|curved|locked|build|undo|draw|remove]";
     const float Width = 300, Height = 236;
     /// <summary>The distance between two dots of the outline on the ground, and the most dots drawn.</summary>
     const float DotEvery = 25;
@@ -134,7 +134,7 @@ public sealed class RoadUi : IUiExtension
             _click = null;
             if (frame.MovePoint(at) is { } ground)
             {
-                var (problem, order) = _tool.Click(ground, frame.Snapshot);
+                var (problem, order) = _tool.Click(_tool.Removing ? ground : Locked(frame, ground), frame.Snapshot);
                 if (problem is not null) frame.Notify(problem, true);
                 Give(order is null ? null : order with { Tick = frame.Tick });
             }
@@ -158,11 +158,23 @@ public sealed class RoadUi : IUiExtension
             return;
         }
 
+        if (pointer is { } raw) pointer = Locked(frame, raw);
         List<Vector3> points = [.. _tool.Points];
         if (pointer is { } next) points.Add(next);
         _dotColour = pointer is { } here && !RoadTool.Allowed(here, frame.Snapshot) ? Bad : Good;
         AddEdges(frame, RoadShape.Line(points, _tool.Curved), _tool.Kind.Width() / 2);
         foreach (var point in _tool.Points) Add(frame, point);
+    }
+
+    /// <summary>Where the tool's lock puts a point of the ground, at the height of the ground there.</summary>
+    Vector3 Locked(ModFrame frame, Vector3 at)
+    {
+        var locked = _tool.Lock(at, frame.Snapshot.Extra<RoadsView>(), frame.Snapshot.Viewer.FactionId);
+        if (locked == at) return at;
+
+        // The game tells the ground only under a pixel, so this closes in on it. The height matters to the outline alone.
+        for (int i = 0; i < 4 && frame.Project(locked) is { } pixel && frame.MovePoint(pixel) is { } ground; i++) locked.Y = ground.Y;
+        return locked;
     }
 
     void AddEdges(ModFrame frame, IReadOnlyList<Vector3> line, float half)
@@ -215,8 +227,10 @@ public sealed class RoadUi : IUiExtension
         if (ui.Button("street", Cell(1, 3), "Street 7 m", _tool.Kind == RoadKind.Street)) _tool.Kind = RoadKind.Street;
         if (ui.Button("main", Cell(2, 3), "Main 10 m", _tool.Kind == RoadKind.Main)) _tool.Kind = RoadKind.Main;
         y += row + gap;
-        if (ui.Button("straight", Cell(0, 2), "Straight", !_tool.Curved)) _tool.Curved = false;
-        if (ui.Button("curved", Cell(1, 2), "Curved", _tool.Curved, tooltip: "Rounds the corners. Needs three points or more.")) _tool.Curved = true;
+        if (ui.Button("straight", Cell(0, 3), "Straight", _tool.Form == RoadForm.Straight)) _tool.Form = RoadForm.Straight;
+        if (ui.Button("curved", Cell(1, 3), "Curved", _tool.Curved, tooltip: "Rounds the corners. Needs three points or more.")) _tool.Form = RoadForm.Curved;
+        if (ui.Button("locked", Cell(2, 3), "Locked", _tool.Form == RoadForm.Locked,
+            tooltip: "Goes dead straight on or turns 90 degrees. Lines up with the road it starts on.")) _tool.Form = RoadForm.Locked;
         y += row + gap;
         if (ui.Button("draw", Cell(0, 2), "Draw", !_tool.Removing)) _tool.Remove(false);
         if (ui.Button("remove", Cell(1, 2), "Remove", _tool.Removing, danger: true)) _tool.Remove(true);
@@ -224,7 +238,8 @@ public sealed class RoadUi : IUiExtension
 
         string[] help = _tool.Removing
             ? ["Right-click a road to remove it.", "The one a click removes is outlined in red."]
-            : [$"Right-click the ground to place points: {_tool.Points.Count}", _tool.CanBuild ? "Press Build, or add more points." : "Two are enough for a road."];
+            : [$"Right-click the ground to place points: {_tool.Points.Count}", _tool.CanBuild ? "Press Build, or add more points."
+                : _tool.Form == RoadForm.Locked && _tool.Points.Count == 0 ? "Start on a road to line up with it." : "Two are enough for a road."];
         foreach (string line in help)
         {
             ui.Text(ui.FitText(line, rect.Width - 2 * pad), rect.X + pad, y);
@@ -250,8 +265,9 @@ public sealed class RoadUi : IUiExtension
             case "path": _tool.Kind = RoadKind.Path; break;
             case "street": _tool.Kind = RoadKind.Street; break;
             case "main": _tool.Kind = RoadKind.Main; break;
-            case "straight": _tool.Curved = false; break;
-            case "curved": _tool.Curved = true; break;
+            case "straight": _tool.Form = RoadForm.Straight; break;
+            case "curved": _tool.Form = RoadForm.Curved; break;
+            case "locked": _tool.Form = RoadForm.Locked; break;
             case "undo": _tool.Undo(); break;
             case "draw": _tool.Remove(false); break;
             case "remove": Show(); _tool.Remove(true); break;
@@ -264,7 +280,7 @@ public sealed class RoadUi : IUiExtension
 
         return !_tool.On ? "Roads: off."
             : _tool.Removing ? "Roads: right-click a road to remove it."
-            : $"Roads: {_tool.Kind}, {(_tool.Curved ? "curved" : "straight")}, {_tool.Points.Count} points. Right-click the ground to add one, then: {Command} build";
+            : $"Roads: {_tool.Kind}, {_tool.Form}, {_tool.Points.Count} points. Right-click the ground to add one, then: {Command} build";
     }
 
     #endregion
