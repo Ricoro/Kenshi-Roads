@@ -71,7 +71,8 @@ dotnet test tests/OutpostRoads.Tests -p:MeitouSource="$PWD/../MeitouClient"
 To see whether the built mod still fits another MeitouClient release, check that release out and add
 `-p:ModDll="$PWD/dist/OutpostRoads/OutpostRoads.dll"`: the tests then run the DLL instead of the source.
 
-Set `MEITOU_MOD_FOLDER` to `dist/OutpostRoads` (full path) to also load the packaged mod through the engine's loader.
+Set `MEITOU_MOD_FOLDER` to `dist/OutpostRoads` (full path) to also load the packaged mod through the engine's loader. Do that without `ModDll`,
+and delete the tests' `bin` and `obj` folders after a run with it: what is left of that run makes this test fail.
 
 ## Publish
 
