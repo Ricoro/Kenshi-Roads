@@ -1,0 +1,2 @@
+Version 0.1.0
+- First version: build paths, streets and main roads in and around your outposts.

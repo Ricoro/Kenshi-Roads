@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Version>0.1.0</Version>
+    <!-- The MeitouClient release the mod is built against; meitou.json's gameVersion starts here. Newer ones run the same build. -->
+    <MeitouVersion>0.53.0</MeitouVersion>
+  </PropertyGroup>
+</Project>

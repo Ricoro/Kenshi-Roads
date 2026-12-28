@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs the mod against the real engine, built from a MeitouClient checkout: the reference package's assemblies cannot run. With ModDll it
+       runs that built DLL instead of the source, which shows whether one build works on another MeitouClient release. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit.v3" Version="3.1.0" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <Using Include="Xunit" />
+    <Compile Include="../../src/OutpostRoads/*.cs" LinkBase="Mod" Condition="'$(ModDll)' == ''" />
+    <Reference Include="OutpostRoads" HintPath="$(ModDll)" Condition="'$(ModDll)' != ''" />
+    <None Include="../../mod/OutpostRoads/*" Link="mod/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MeitouSource)' != ''">
+    <ProjectReference Include="$(MeitouSource)/src/Meitou.Game/Meitou.Game.csproj" />
+  </ItemGroup>
+  <Target Name="CheckMeitouSource" BeforeTargets="Restore;CollectPackageReferences;CoreCompile" Condition="'$(MeitouSource)' == ''">
+    <Error Text="Set MeitouSource to a MeitouClient checkout at v$(MeitouVersion): dotnet test -p:MeitouSource=/path/to/MeitouClient" />
+  </Target>
+</Project>

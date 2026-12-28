@@ -1,0 +1,105 @@
+# Publishes the mod to the Steam Workshop when a new version, or a new description or picture, reaches main. Set-up: workshop/README.md.
+name: Steam Workshop
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      create:
+        description: Create the Workshop item (once only; it starts private)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # to tag what was published
+
+concurrency:
+  group: workshop
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      WORKSHOP_ID: ${{ vars.WORKSHOP_ID }}
+      STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
+      CREATE: ${{ inputs.create || false }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Decide what to do
+        id: plan
+        run: |
+          version=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' mod/OutpostRoads/meitou.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          mode=none
+          if [ -z "$STEAM_USERNAME" ]; then
+            echo "::notice::Not published: the Steam secrets are not set (workshop/README.md)."
+          elif [ "$CREATE" = true ] && [ -n "$WORKSHOP_ID" ]; then
+            echo "::error::Item $WORKSHOP_ID exists already; run without 'create'."; exit 1
+          elif [ "$CREATE" = true ]; then mode=create
+          elif [ -z "$WORKSHOP_ID" ]; then
+            echo "::notice::Not published: the variable WORKSHOP_ID is not set (workshop/README.md)."
+          elif git rev-parse -q --verify "refs/tags/v$version" > /dev/null \
+            && git diff --quiet refs/tags/workshop HEAD -- workshop/description.txt workshop/preview.png; then
+            echo "::notice::Version $version and its page are published already."
+          else mode=update
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-dotnet@v5
+        if: steps.plan.outputs.mode != 'none'
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Build and test
+        if: steps.plan.outputs.mode != 'none'
+        run: |
+          engine=$(sed -n 's/.*<MeitouVersion>\(.*\)<.*/\1/p' Directory.Build.props)
+          git clone -q --depth 1 --branch "v$engine" https://github.com/VlcekM/MeitouClient "$RUNNER_TEMP/MeitouClient"
+          tools/package.sh
+          MEITOU_MOD_FOLDER="$PWD/dist/OutpostRoads" dotnet test tests/OutpostRoads.Tests -p:MeitouSource="$RUNNER_TEMP/MeitouClient"
+
+      - name: Install SteamCMD
+        if: steps.plan.outputs.mode != 'none'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lib32gcc-s1
+          mkdir -p "$RUNNER_TEMP/steamcmd"
+          curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz | tar -xz -C "$RUNNER_TEMP/steamcmd"
+
+      - name: Upload
+        id: upload
+        if: steps.plan.outputs.mode != 'none'
+        env:
+          STEAM_CONFIG_VDF: ${{ secrets.STEAM_CONFIG_VDF }}
+          STEAMCMD: ${{ runner.temp }}/steamcmd/steamcmd.sh
+          MODE: ${{ steps.plan.outputs.mode }}
+        run: |
+          umask 077
+          # The first run updates SteamCMD itself and shows which folder it keeps its login in; both known ones get it.
+          "$STEAMCMD" +quit > /dev/null || true
+          for home in "$HOME/Steam" "$HOME/.local/share/Steam"; do
+            mkdir -p "$home/config"
+            printf '%s' "$STEAM_CONFIG_VDF" | base64 -d > "$home/config/config.vdf"
+          done
+          tools/workshop-upload.sh "$MODE"
+
+      - name: Remove the login
+        if: always()
+        run: rm -rf "$HOME/Steam/config" "$HOME/.local/share/Steam/config"
+
+      - name: Mark it as published
+        if: steps.upload.outcome == 'success'
+        env:
+          ITEM: ${{ steps.upload.outputs.item }}
+          MODE: ${{ steps.plan.outputs.mode }}
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          echo "Version $VERSION: https://steamcommunity.com/sharedfiles/filedetails/?id=$ITEM" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$MODE" = create ]; then echo "Now set the repository variable WORKSHOP_ID to $ITEM." >> "$GITHUB_STEP_SUMMARY"; fi
+          if ! git rev-parse -q --verify "refs/tags/v$VERSION" > /dev/null; then git tag "v$VERSION" && git push origin "refs/tags/v$VERSION"; fi
+          git tag -f workshop && git push -f origin refs/tags/workshop   # what the Workshop shows now

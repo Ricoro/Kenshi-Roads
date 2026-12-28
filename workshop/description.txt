@@ -1,0 +1,24 @@
+Build your own dirt roads, like the ones between the towns, and divide your outpost into sections.
+
+[b]Needs MeitouClient 0.53 or newer.[/b] It does nothing in the original game and is not an RE_Kenshi plugin.
+
+[b]How to use it[/b]
+[olist]
+[*]Press N in or near your outpost. You can change the key under Controls.
+[*]Pick Path (5 m), Street (7 m) or Main (10 m), and Straight or Curved.
+[*]Right-click the ground to place points. A dotted outline shows the road.
+[*]Press Build.
+[/olist]
+
+[list]
+[*]Roads follow the ground, join where they cross, and are kept in your save.
+[*]Grass, bushes, trees and stones are cleared off the road. Ore rocks stay, so you can still mine them.
+[*]Roads are free and instant, and you can build while the game is paused.
+[*]To take a road away, press Remove in the panel and right-click it. What grew there comes back.
+[*]Roads can go up to 100 m past the edge of your outpost.
+[*]Roads are for looks: nobody walks faster on them.
+[/list]
+
+In multiplayer only the host can build roads, and this has not been tested yet.
+
+Back up your save first. Before you remove the mod, remove your roads. Otherwise they stay on the ground and grass can grow through them.
