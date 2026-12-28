@@ -1,12 +1,12 @@
 using Meitou.Modding;
 using Meitou.Simulation;
 
-namespace OutpostRoads;
+namespace BuildableRoads;
 
 /// <summary>The mod's entry: what it adds to the game.</summary>
-public sealed class OutpostRoadsMod : IMod
+public sealed class BuildableRoadsMod : IMod
 {
-    public const string Id = "outpost-roads";
+    public const string Id = "buildable-roads";
 
     public void Initialize(ModContext context)
     {

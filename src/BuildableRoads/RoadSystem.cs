@@ -7,7 +7,7 @@ using Meitou.Modding;
 using Meitou.Simulation;
 using Meitou.Simulation.Population;
 
-namespace OutpostRoads;
+namespace BuildableRoads;
 
 /// <summary>Order: build a road through the points.</summary>
 public sealed record BuildRoad(RoadKind Kind, bool Curved, IReadOnlyList<Vector3> Points) : SimCommand, IPausedCommand;

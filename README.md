@@ -1,4 +1,4 @@
-# Outpost Roads
+# Buildable Roads
 
 A mod for [MeitouClient](https://github.com/VlcekM/MeitouClient) (Kenshi): build your own dirt roads, like the ones between the towns, and divide
 your outpost into sections.
@@ -25,8 +25,8 @@ The panel belongs to the Meitou interface style. In the Faithful style use the d
 
 ## Install
 
-1. Unpack `OutpostRoads-<version>.zip` into the game's `mods` folder, so that `mods/OutpostRoads/meitou.json` exists.
-2. Enable **OutpostRoads** in the MeitouClient launcher and start the game.
+1. Unpack `BuildableRoads-<version>.zip` into the game's `mods` folder, so that `mods/BuildableRoads/meitou.json` exists.
+2. Enable **BuildableRoads** in the MeitouClient launcher and start the game.
 
 ## Limits
 
@@ -65,13 +65,13 @@ git clone --depth 1 --branch v0.53.0 https://github.com/VlcekM/MeitouClient ../M
 ```
 
 ```bash
-dotnet test tests/OutpostRoads.Tests -p:MeitouSource="$PWD/../MeitouClient"
+dotnet test tests/BuildableRoads.Tests -p:MeitouSource="$PWD/../MeitouClient"
 ```
 
 To see whether the built mod still fits another MeitouClient release, check that release out and add
-`-p:ModDll="$PWD/dist/OutpostRoads/OutpostRoads.dll"`: the tests then run the DLL instead of the source.
+`-p:ModDll="$PWD/dist/BuildableRoads/BuildableRoads.dll"`: the tests then run the DLL instead of the source.
 
-Set `MEITOU_MOD_FOLDER` to `dist/OutpostRoads` (full path) to also load the packaged mod through the engine's loader. Do that without `ModDll`,
+Set `MEITOU_MOD_FOLDER` to `dist/BuildableRoads` (full path) to also load the packaged mod through the engine's loader. Do that without `ModDll`,
 and delete the tests' `bin` and `obj` folders after a run with it: what is left of that run makes this test fail.
 
 ## Publish

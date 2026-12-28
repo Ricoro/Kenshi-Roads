@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace OutpostRoads;
+namespace BuildableRoads;
 
 /// <summary>What a road is for, which sets its width. The numbers go into saves.</summary>
 public enum RoadKind : byte { Path = 0, Street = 1, Main = 2 }

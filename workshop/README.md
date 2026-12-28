@@ -8,9 +8,9 @@ are only changed on the item's Steam page.
 
 ## From a Windows PC
 
-The Steam login stays on that PC. `tools/package.sh`, then `tools/package-publisher.sh`, make `dist/OutpostRoads-<version>-publisher.zip`:
+The Steam login stays on that PC. `tools/package.sh`, then `tools/package-publisher.sh`, make `dist/BuildableRoads-<version>-publisher.zip`:
 extract it and run `Publish.cmd`. The first run makes a private item, later ones (also from a newer zip) update it. It keeps SteamCMD and the
-item's number in `%LOCALAPPDATA%\OutpostRoadsWorkshop`: keep `item.txt` there, or the next run makes a second item.
+item's number in `%LOCALAPPDATA%\BuildableRoadsWorkshop`: keep `item.txt` there, or the next run makes a second item.
 
 ## From GitHub, by itself
 

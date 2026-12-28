@@ -1,7 +1,7 @@
 using System.Numerics;
 using Meitou.Simulation;
 
-namespace OutpostRoads;
+namespace BuildableRoads;
 
 /// <summary>What the player is doing with roads right now: the choices of the panel and the points placed so far. Knows nothing of the screen.</summary>
 public sealed class RoadTool

@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using Meitou.Data.World;
 
-namespace OutpostRoads;
+namespace BuildableRoads;
 
 /// <summary>
 /// Turns the roads into patches of the game's ground map, one for each block of the map they touch. A patch holds the pixels of a road and of a strip
@@ -10,7 +10,7 @@ namespace OutpostRoads;
 public static class RoadPaint
 {
     /// <summary>The start the engine gives the ids of this mod's patches.</summary>
-    public const string Prefix = OutpostRoadsMod.Id + "/";
+    public const string Prefix = BuildableRoadsMod.Id + "/";
     /// <summary>The side of a block and of one of the game's own map files, in pixels.</summary>
     public const int Block = 128, Tile = 1024;
     /// <summary>The side of a pixel on the ground.</summary>

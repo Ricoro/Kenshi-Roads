@@ -1,4 +1,4 @@
-# Outpost Roads: design
+# Buildable Roads: design
 
 **Why.** The player wants to divide a base into sections with dirt roads that look like the ones between Kenshi's towns.
 

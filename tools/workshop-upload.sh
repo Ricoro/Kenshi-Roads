@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Uploads dist/OutpostRoads to the Steam Workshop with SteamCMD.
+# Uploads dist/BuildableRoads to the Steam Workshop with SteamCMD.
 # Usage: tools/workshop-upload.sh create | update
 #   create  makes a new, private item and prints its number
 #   update  replaces the files, picture and description of item WORKSHOP_ID; its title and visibility are left as they are
@@ -17,8 +17,8 @@ case $mode in
           [[ $item =~ ^[1-9][0-9]+$ ]] || { echo "WORKSHOP_ID must be the number at the end of the item's address, not '$item'." >&2; exit 2; } ;;
   *) echo "Unknown mode '$mode'." >&2; exit 2 ;;
 esac
-[ -f dist/OutpostRoads/OutpostRoads.dll ] || { echo "Run tools/package.sh first." >&2; exit 2; }
-version=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' dist/OutpostRoads/meitou.json)
+[ -f dist/BuildableRoads/BuildableRoads.dll ] || { echo "Run tools/package.sh first." >&2; exit 2; }
+version=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' dist/BuildableRoads/meitou.json)
 [ "$(head -n 1 workshop/change-note.txt)" = "Version $version" ] || { echo "workshop/change-note.txt is not about version $version." >&2; exit 2; }
 
 work=$(mktemp -d)
@@ -27,11 +27,11 @@ python3 -I - "$mode" "$item" "$PWD" > "$work/item.vdf" <<'PY'
 import pathlib, sys
 mode, item, root = sys.argv[1:]
 text = lambda name: pathlib.Path(root, "workshop", name).read_text(encoding="utf-8").strip()
-fields = {"appid": "233860", "publishedfileid": item, "contentfolder": f"{root}/dist/OutpostRoads",
+fields = {"appid": "233860", "publishedfileid": item, "contentfolder": f"{root}/dist/BuildableRoads",
           "previewfile": f"{root}/workshop/preview.png", "changenote": text("change-note.txt"),
           "description": text("description.txt")}
 if mode == "create":
-    fields |= {"visibility": "2", "title": "Outpost Roads (MeitouClient)"}
+    fields |= {"visibility": "2", "title": "Buildable Roads (MeitouClient)"}
 clean = lambda value: value.replace("\\", "/").replace('"', "'")
 print('"workshopitem"\n{')
 for key, value in fields.items(): print(f'  "{key}" "{clean(value)}"')

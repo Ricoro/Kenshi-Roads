@@ -6,7 +6,7 @@ using Meitou.Data;
 using Meitou.Data.Fcs;
 using Meitou.Data.World;
 
-namespace OutpostRoads.Tests.Engine;
+namespace BuildableRoads.Tests.Engine;
 
 /// <summary>The engine's own placing of grass and plants over a road, on flat ground covered with everything.</summary>
 public class FoliageTests
@@ -137,7 +137,7 @@ public class FoliageTests
     [Fact]
     public void The_hook_fits_the_engine()
     {
-        var harmony = new Harmony("outpost-roads-test");
+        var harmony = new Harmony("buildable-roads-test");
         var said = new List<string>();
         try
         {
@@ -149,7 +149,7 @@ public class FoliageTests
         }
         finally
         {
-            harmony.UnpatchAll("outpost-roads-test");
+            harmony.UnpatchAll("buildable-roads-test");
         }
     }
 
@@ -164,8 +164,8 @@ public class FoliageTests
         layer.PublishMaps(GroundMaps.Empty.With(Paint(road)));
         bool On(FoliageInstance i) => RoadShape.Distance(road.Line, i.Position.X, i.Position.Z) <= road.Half;
 
-        string root = Directory.CreateTempSubdirectory("outpost-roads").FullName;
-        var harmony = new Harmony("outpost-roads-test");
+        string root = Directory.CreateTempSubdirectory("buildable-roads").FullName;
+        var harmony = new Harmony("buildable-roads-test");
         try
         {
             Directory.CreateDirectory(Path.Combine(root, "data"));
@@ -182,7 +182,7 @@ public class FoliageTests
         }
         finally
         {
-            harmony.UnpatchAll("outpost-roads-test");
+            harmony.UnpatchAll("buildable-roads-test");
             Directory.Delete(root, recursive: true);
         }
     }

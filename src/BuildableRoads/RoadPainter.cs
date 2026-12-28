@@ -2,7 +2,7 @@ using Meitou.Content;
 using Meitou.Data.World;
 using Meitou.Modding;
 
-namespace OutpostRoads;
+namespace BuildableRoads;
 
 /// <summary>Keeps the world's ground map as the roads want it. Runs on the host's frame, and does something only when the roads changed.</summary>
 /// <param name="set">Puts one of the mod's patches in force.</param>

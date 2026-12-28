@@ -7,7 +7,7 @@ using Meitou.Simulation.Player;
 using Meitou.Simulation.Population;
 using Meitou.Simulation.Production;
 
-namespace OutpostRoads.Tests.Engine;
+namespace BuildableRoads.Tests.Engine;
 
 /// <summary>A headless world with the mod's system and one outpost of the player's, 200 m around the middle.</summary>
 sealed class RoadWorld : IDisposable, IResourceNodes

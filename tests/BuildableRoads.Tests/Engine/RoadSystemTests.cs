@@ -2,7 +2,7 @@ using System.Numerics;
 using Meitou.Data.Gameplay.Construction;
 using Meitou.Simulation;
 
-namespace OutpostRoads.Tests.Engine;
+namespace BuildableRoads.Tests.Engine;
 
 public class RoadSystemTests
 {

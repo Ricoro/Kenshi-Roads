@@ -2,12 +2,12 @@
 # Steam's own tool, SteamCMD, asks for the password and Steam Guard code; this script never sees them.
 # SteamCMD, its saved login, the account name and the item's number stay in one folder on this PC (the default of -Data).
 param(
-    [string]$Data = (Join-Path $env:LOCALAPPDATA 'OutpostRoadsWorkshop'),
+    [string]$Data = (Join-Path $env:LOCALAPPDATA 'BuildableRoadsWorkshop'),
     [string]$SteamCmd = ''
 )
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
-$mod = Join-Path $here 'OutpostRoads'
+$mod = Join-Path $here 'BuildableRoads'
 $itemFile = Join-Path $Data 'item.txt'
 $userFile = Join-Path $Data 'account.txt'
 $pageOf = 'https://steamcommunity.com/sharedfiles/filedetails/?id='
@@ -16,14 +16,14 @@ function Stop-With([string]$text) { Write-Host "`n$text" -ForegroundColor Red; e
 function Read-Saved([string]$file) { if (Test-Path $file) { (Get-Content $file -Raw).Trim() } else { '' } }
 function Format-Vdf([string]$text) { $text.Replace('\', '/').Replace('"', "'") }
 
-if (-not (Test-Path (Join-Path $mod 'OutpostRoads.dll'))) { Stop-With 'The mod is not beside this script. Extract the whole zip first, then run Publish.cmd from there.' }
+if (-not (Test-Path (Join-Path $mod 'BuildableRoads.dll'))) { Stop-With 'The mod is not beside this script. Extract the whole zip first, then run Publish.cmd from there.' }
 $version = (Get-Content (Join-Path $mod 'meitou.json') -Raw | ConvertFrom-Json).version
 New-Item -ItemType Directory -Force $Data | Out-Null
 
 $item = Read-Saved $itemFile
 if ($item -and $item -notmatch '^[1-9]\d+$') { Stop-With "$itemFile should hold only the item's number." }
-if ($item) { Write-Host "Outpost Roads $version will update your Workshop item $item." }
-else { Write-Host "Outpost Roads $version will become a new Workshop item, private until you change that." }
+if ($item) { Write-Host "Buildable Roads $version will update your Workshop item $item." }
+else { Write-Host "Buildable Roads $version will become a new Workshop item, private until you change that." }
 
 if (-not $SteamCmd) {
     $SteamCmd = Join-Path $Data 'steamcmd\steamcmd.exe'
@@ -54,7 +54,7 @@ $fields = [ordered]@{
 }
 if (-not $item) {
     $fields.visibility = '2'
-    $fields.title = 'Outpost Roads (MeitouClient)'
+    $fields.title = 'Buildable Roads (MeitouClient)'
 }
 $vdf = Join-Path $Data 'item.vdf'
 $lines = @('"workshopitem"', '{') + @($fields.Keys | ForEach-Object { "  `"$_`" `"$(Format-Vdf $fields[$_])`"" }) + '}'

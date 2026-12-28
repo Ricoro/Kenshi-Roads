@@ -4,7 +4,7 @@ using Meitou.Content;
 using Meitou.Data.Fcs;
 using Meitou.Modding;
 
-namespace OutpostRoads.Tests.Engine;
+namespace BuildableRoads.Tests.Engine;
 
 /// <summary>The mod's folder as a player installs it, when <c>tools/package.sh</c> made it (MEITOU_MOD_FOLDER names it).</summary>
 public class PackageTests
@@ -30,7 +30,7 @@ public class PackageTests
     {
         const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
         int count = 0;
-        foreach (var type in typeof(OutpostRoadsMod).Assembly.GetTypes().Where(t => t.FullName!.StartsWith("OutpostRoads.") && !t.FullName.Contains(".Tests.")))
+        foreach (var type in typeof(BuildableRoadsMod).Assembly.GetTypes().Where(t => t.FullName!.StartsWith("BuildableRoads.") && !t.FullName.Contains(".Tests.")))
         {
             if (type.ContainsGenericParameters) continue;
 
@@ -51,24 +51,24 @@ public class PackageTests
     {
         var manifest = CodeModManifest.Read(Path.Combine(Folder, "meitou.json"));
 
-        Assert.Equal("outpost-roads", manifest.Id);
+        Assert.Equal("buildable-roads", manifest.Id);
         Assert.False(manifest.ServerOnly);
-        Assert.Equal(typeof(OutpostRoadsMod).FullName, manifest.Entry);
+        Assert.Equal(typeof(BuildableRoadsMod).FullName, manifest.Entry);
     }
 
     [Fact]
     public void The_data_file_is_valid_and_changes_nothing() =>
-        Assert.Empty(FcsReader.ReadFile(Path.Combine(Folder, "OutpostRoads.mod")).Records);
+        Assert.Empty(FcsReader.ReadFile(Path.Combine(Folder, "BuildableRoads.mod")).Records);
 
     [Fact]
     public void The_packaged_mod_starts_in_the_engine()
     {
-        if (!File.Exists(Path.Combine(Folder, "OutpostRoads.dll"))) Assert.Skip("run tools/package.sh and set MEITOU_MOD_FOLDER");
+        if (!File.Exists(Path.Combine(Folder, "BuildableRoads.dll"))) Assert.Skip("run tools/package.sh and set MEITOU_MOD_FOLDER");
 
-        Assert.SkipWhen(typeof(OutpostRoadsMod).Assembly != typeof(PackageTests).Assembly, "the tests hold the DLL themselves (ModDll)");
+        Assert.SkipWhen(typeof(BuildableRoadsMod).Assembly != typeof(PackageTests).Assembly, "the tests hold the DLL themselves (ModDll)");
 
         using var w = new RoadWorld();
-        var info = new ModInfo("OutpostRoads", Path.Combine(Folder, "OutpostRoads.mod"), ModSource.Local);
+        var info = new ModInfo("BuildableRoads", Path.Combine(Folder, "BuildableRoads.mod"), ModSource.Local);
         var host = ModHost.Load(new ModHostOptions([info], null!, w.Data, () => null, GameVersion: EngineVersion));
 
         Assert.Empty(host.Refused);

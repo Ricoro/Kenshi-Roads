@@ -1,6 +1,6 @@
 using Meitou.Simulation;
 
-namespace OutpostRoads.Tests.Engine;
+namespace BuildableRoads.Tests.Engine;
 
 public class EngineSmokeTests
 {

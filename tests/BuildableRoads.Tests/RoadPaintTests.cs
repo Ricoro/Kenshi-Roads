@@ -1,7 +1,7 @@
 using System.Numerics;
 using Meitou.Data.World;
 
-namespace OutpostRoads.Tests;
+namespace BuildableRoads.Tests;
 
 public class RoadPaintTests
 {

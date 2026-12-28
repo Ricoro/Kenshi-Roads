@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace OutpostRoads.Tests;
+namespace BuildableRoads.Tests;
 
 public class RoadShapeTests
 {

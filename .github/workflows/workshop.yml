@@ -34,7 +34,7 @@ jobs:
       - name: Decide what to do
         id: plan
         run: |
-          version=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' mod/OutpostRoads/meitou.json)
+          version=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' mod/BuildableRoads/meitou.json)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           mode=none
           if [ -z "$STEAM_USERNAME" ]; then
@@ -62,7 +62,7 @@ jobs:
           engine=$(sed -n 's/.*<MeitouVersion>\(.*\)<.*/\1/p' Directory.Build.props)
           git clone -q --depth 1 --branch "v$engine" https://github.com/VlcekM/MeitouClient "$RUNNER_TEMP/MeitouClient"
           tools/package.sh
-          MEITOU_MOD_FOLDER="$PWD/dist/OutpostRoads" dotnet test tests/OutpostRoads.Tests -p:MeitouSource="$RUNNER_TEMP/MeitouClient"
+          MEITOU_MOD_FOLDER="$PWD/dist/BuildableRoads" dotnet test tests/BuildableRoads.Tests -p:MeitouSource="$RUNNER_TEMP/MeitouClient"
 
       - name: Install SteamCMD
         if: steps.plan.outputs.mode != 'none'

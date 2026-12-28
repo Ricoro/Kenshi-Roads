@@ -1,7 +1,7 @@
 using HarmonyLib;
 using Meitou.Data.World;
 
-namespace OutpostRoads;
+namespace BuildableRoads;
 
 /// <summary>
 /// Keeps grass, bushes, trees and stones off the roads. The game keeps only some of them off its own roads, and never the grass, so this takes the

@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace OutpostRoads;
+namespace BuildableRoads;
 
 /// <summary>The line of a road through its points, on the ground plane.</summary>
 public static class RoadShape

@@ -6,7 +6,7 @@ using Meitou.Game.Ui.Hud;
 using Meitou.Modding;
 using Meitou.Simulation;
 
-namespace OutpostRoads;
+namespace BuildableRoads;
 
 /// <summary>
 /// The Roads panel, the clicks on the ground, the outline of the road being drawn, and a console command that does all the panel does, for the
@@ -33,7 +33,7 @@ public sealed class RoadUi : IUiExtension
     bool _rightHeld, _panelOpen;
     int _world = -1;
 
-    public string Id => OutpostRoadsMod.Id;
+    public string Id => BuildableRoadsMod.Id;
 
     public RoadUi(ModContext context)
     {
